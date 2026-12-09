@@ -1,0 +1,97 @@
+<?php
+
+require_once("modelo/Jogador.php");
+require_once("util/Conexao.php");
+
+class JogadorDAO
+{
+    public function inserir(Jogador $jogador)
+    {
+        $sql = "INSERT INTO jogadores
+        (NOME, IDADE, POSICAO, CLUBE, NACIONALIDADE, CAMISA)
+        VALUES (?, ?, ?, ?, ?, ?)";
+
+        $conexao = Conexao::getConexao();
+        $stm = $conexao->prepare($sql);
+
+        $stm->execute(array(
+            $jogador->getNome(),
+            $jogador->getIdade(),
+            $jogador->getPosicao(),
+            $jogador->getClube(),
+            $jogador->getNacionalidade(),
+            $jogador->getCamisa()
+        ));
+
+        
+    }
+
+    public function listar(){
+
+        $sql = "SELECT * FROM jogadores";
+
+        $conexao = Conexao::getConexao();
+        $stm = $conexao->prepare($sql);
+        $stm->execute();
+
+        $dados = $stm->fetchAll();
+
+        $jogadores = $this->map($dados);
+
+        return $jogadores;
+    }
+
+    private function map(array $dados) : array {
+
+        $jogadores = array();
+
+        foreach($dados as $d){
+
+            $jogador = new Jogador;
+            $jogador->setId($d["ID"]);
+            $jogador->setNome($d["NOME"]);
+            $jogador->setIdade($d["IDADE"]);
+            $jogador->setPosicao($d["POSICAO"]);
+            $jogador->setClube($d["CLUBE"]);
+            $jogador->setNacionalidade($d["NACIONALIDADE"]);
+            $jogador->setCamisa($d["CAMISA"]);
+
+            array_push($jogadores,$jogador);
+        }
+
+        return $jogadores;
+
+    }
+
+    public function buscar($id){
+
+        $sql = "SELECT * FROM jogadores WHERE ID = ?";
+
+        $conexao = Conexao::getConexao();
+        $stm = $conexao->prepare($sql);
+        $stm->execute(array($id));
+
+        $dados = $stm->fetchALL();
+
+        if($dados){
+            $jogadores = $this->map(array($dados));
+            return $jogadores[0];
+        }
+
+        return null;
+    }
+
+    
+    public function excluir($id){
+
+        $sql = "DELETE FROM jogadores WHERE ID = ?";
+
+        $conexao = Conexao::getConexao();
+        $stm = $conexao->prepare($sql);
+        $stm->execute(array($id));
+
+        return $stm->rowCount() > 0;
+    }
+
+}
+
